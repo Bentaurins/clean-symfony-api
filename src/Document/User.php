@@ -2,10 +2,16 @@
 
 namespace App\Document;
 
+use App\Domain\Contract\UserInterface as DomainUserInterface;
 use Doctrine\ODM\MongoDB\Mapping\Annotations as ODM;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 
 #[ODM\Document(collection: 'users')]
-class User
+class User implements
+    DomainUserInterface,
+    UserInterface,
+    PasswordAuthenticatedUserInterface
 {
     #[ODM\Id]
     private ?string $id = null;
@@ -55,5 +61,19 @@ class User
     {
         $this->accessToken = $accessToken;
         return $this;
+    }
+
+    public function getUserIdentifier(): string
+    {
+        return $this->email;
+    }
+
+    public function getRoles(): array
+    {
+        return ['ROLE_USER'];
+    }
+
+    public function eraseCredentials(): void
+    {
     }
 }

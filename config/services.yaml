@@ -1,25 +1,25 @@
-# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
-
-# This file is the entry point to configure your own services.
-# Files in the packages/ subdirectory configure your dependencies.
-# See also https://symfony.com/doc/current/service_container/import.html
-
-# Put parameters here that don't need to change on each machine where the app is deployed
-# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
-parameters:
-
-services:
-    # default configuration for services in *this* file
+parameters:services:
     _defaults:
-        
-        autowire: true      # Automatically injects dependencies in your services.
-        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        autowire: true
+        autoconfigure: true
+        public: false
+
     App\:
         resource: '../src/'
+        exclude:
+            - '../src/Document/'
+            - '../src/DTO/'
+            - '../src/Domain/Contract/'
+            - '../src/Kernel.php'
 
-    App\Controller\LoginController:
-        bind:
-            $jwtSecret: '%env(JWT_SECRET)%'
+    App\Domain\Contract\UserRepositoryInterface:
+        alias: App\Infrastructure\Persistence\MongoUserRepository
 
-    # add more service definitions when explicit configuration is needed
-    # please note that last definitions always *replace* previous ones
+    App\Domain\Contract\PasswordHasherInterface:
+        alias: App\Infrastructure\Security\SymfonyPasswordHasher
+
+    App\Domain\Contract\TokenGeneratorInterface:
+        alias: App\Infrastructure\Security\JwtTokenGenerator
+
+    App\Infrastructure\Security\JwtTokenGenerator:
+        arguments:$jwtSecret: '%env(JWT_SECRET)%'
