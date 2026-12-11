@@ -1,4 +1,6 @@
-parameters:services:
+parameters:
+
+services:
     _defaults:
         autowire: true
         autoconfigure: true
@@ -22,4 +24,5 @@ parameters:services:
         alias: App\Infrastructure\Security\JwtTokenGenerator
 
     App\Infrastructure\Security\JwtTokenGenerator:
-        arguments:$jwtSecret: '%env(JWT_SECRET)%'
+        arguments:
+            $jwtSecret: '%env(JWT_SECRET)%'
